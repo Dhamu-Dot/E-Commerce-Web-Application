@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | ShopEasy'">ShopEasy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+        }
+        body { background: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important; }
+        .navbar-brand { font-weight: 700; font-size: 1.4rem; color: white !important; }
+        .nav-link { color: rgba(255,255,255,0.9) !important; }
+        .nav-link:hover { color: white !important; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+        .product-card { transition: transform 0.2s, box-shadow 0.2s; border: none; border-radius: 12px; overflow: hidden; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+        .product-img { height: 200px; object-fit: cover; width: 100%; }
+        .badge-cart { position: absolute; top: -5px; right: -5px; font-size: 0.65rem; }
+        .cart-icon-wrap { position: relative; display: inline-block; }
+        .price-tag { color: var(--primary); font-weight: 700; font-size: 1.1rem; }
+        .out-of-stock { opacity: 0.6; }
+        .alert { border-radius: 10px; }
+        .page-header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 2.5rem 0; margin-bottom: 2rem; }
+        .footer { background: #2d2d2d; color: #aaa; padding: 2rem 0; margin-top: 4rem; }
+
+        /* Logout button styled as dropdown item */
+        .logout-btn {
+            background: none;
+            border: none;
+            padding: 0.25rem 1rem;
+            width: 100%;
+            text-align: left;
+            color: #dc3545;
+            cursor: pointer;
+            display: block;
+            font-size: 1rem;
+        }
+        .logout-btn:hover {
+            background-color: #f8f9fa;
+            color: #dc3545;
+        }
+
+        /* FIX: right-side nav items vertically centered */
+        .navbar-nav.ms-auto .nav-link {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg py-2">
+    <div class="container">
+        <!-- Brand -->
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-bag-heart-fill me-2"></i>ShopEasy
+        </a>
+
+        <!-- Mobile toggle -->
+        <button class="navbar-toggler border-0" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <!-- LEFT side — Home, Products, Admin -->
+            <ul class="navbar-nav me-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="bi bi-house me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/products">
+                        <i class="bi bi-grid me-1"></i>Products
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" href="/admin">
+                        <i class="bi bi-gear me-1"></i>Admin
+                    </a>
+                </li>
+            </ul>
+
+            <!-- RIGHT side — Cart, Orders, User dropdown, Login, Register -->
+            <!-- FIX: ms-auto pushes this group to the right -->
+            <!-- FIX: align-items-center vertically centers all items -->
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+
+                <!-- Cart (authenticated only) -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link d-flex align-items-center gap-1" href="/cart">
+                        <span class="cart-icon-wrap">
+                            <i class="bi bi-cart3 fs-5"></i>
+                            <span th:if="${cartCount > 0}"
+                                  class="badge bg-warning text-dark badge-cart"
+                                  th:text="${cartCount}">0</span>
+                        </span>
+                        <span>Cart</span>
+                    </a>
+                </li>
+
+                <!-- Orders (authenticated only) -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link d-flex align-items-center gap-1"
+                       href="/order/history">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Orders</span>
+                    </a>
+                </li>
+
+                <!-- User dropdown (authenticated only) -->
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-1"
+                       href="#" data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span sec:authentication="name">User</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li>
+                            <span class="dropdown-item-text small text-muted">
+                                Signed in as
+                                <strong sec:authentication="name">User</strong>
+                            </span>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item" href="/order/history">
+                                <i class="bi bi-bag me-2"></i>My Orders
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <!-- FIX: POST form with CSRF token for secure logout -->
+                            <form th:action="@{/logout}" method="post">
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}"/>
+                                <button type="submit" class="logout-btn">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Divider between auth/unauth groups -->
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link d-flex align-items-center gap-1" href="/login">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Login</span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="nav-link d-flex align-items-center gap-1" href="/register">
+                        <i class="bi bi-person-plus"></i>
+                        <span>Register</span>
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="footer text-center">
+    <div class="container">
+        <p class="mb-1">
+            <i class="bi bi-bag-heart-fill text-primary me-2"></i>
+            <strong class="text-white">ShopEasy</strong>
+        </p>
+        <p class="small mb-0">&copy; 2026 ShopEasy. All rights reserved.</p>
+    </div>
+</footer>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Order Confirmed')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar}"></nav>
+
+<!-- Success Banner -->
+<div class="bg-success bg-opacity-10 border-bottom border-success py-3">
+    <div class="container">
+        <div class="alert alert-success mb-0">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Order Placed Successfully!</strong> Thank you for your purchase.
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Main Confirmation Card -->
+    <div class="card shadow border-0 rounded-4 mx-auto mb-5" style="max-width:700px">
+        <div class="card-body p-5 text-center">
+            <!-- Success Icon -->
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+            </div>
+
+            <!-- Success Message -->
+            <h2 class="fw-bold text-success mb-2">Order Confirmed!</h2>
+            <p class="text-muted mb-4 lead">
+                Your order has been successfully placed and will be delivered soon.
+                <br>
+                <small>A confirmation email has been sent to your registered email address.</small>
+            </p>
+
+            <!-- Order Details Box -->
+            <div class="bg-light rounded-3 p-4 text-start mb-5 border">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="small text-muted mb-1">Order ID</div>
+                        <div class="fw-bold fs-5">#<span th:text="${order.id}">0</span></div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="small text-muted mb-1">Order Date</div>
+                        <div class="fw-bold" th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy, HH:mm')}">Date</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="small text-muted mb-1">Order Status</div>
+                        <span class="badge bg-warning text-dark fs-6" th:text="${order.status}">PENDING</span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="small text-muted mb-1">Total Amount</div>
+                        <div class="fw-bold text-success fs-5">₹<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Details -->
+            <div class="card border-0 bg-light rounded-3 mb-5">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-truck text-primary me-2"></i>Delivery Address
+                    </h6>
+                    <p class="mb-0 text-muted lh-lg" th:text="${order.shippingAddress}">
+                        Shipping Address will appear here
+                    </p>
+                </div>
+            </div>
+
+            <!-- Items Summary -->
+            <div class="mb-5">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-bag-fill text-primary me-2"></i>Order Items
+                    <span class="badge bg-secondary ms-2" th:text="${#lists.size(order.items)} + ' items'">0 items</span>
+                </h6>
+
+                <div class="border rounded-3 p-3">
+                    <div th:each="item : ${order.items}" class="d-flex align-items-center py-2 border-bottom last-border-none">
+                        <!-- Product Image -->
+                        <img
+                                th:src="${item.product.imageUrl != null ? item.product.imageUrl : 'https://via.placeholder.com/60'}"
+                                style="width:60px;height:60px;object-fit:cover;border-radius:8px;"
+                                class="me-3 flex-shrink-0"
+                                th:alt="${item.product.name}"
+                        >
+
+                        <!-- Product Info -->
+                        <div class="flex-grow-1 text-start">
+                            <div class="fw-semibold" th:text="${item.product.name}">Product Name</div>
+                            <div class="text-muted small">
+                                Quantity: <span th:text="${item.quantity}">1</span>
+                                <span class="ms-2">×</span>
+                                <span th:text="${'₹' + #numbers.formatDecimal(item.priceAtPurchase, 1, 2)}">₹0</span>
+                            </div>
+                        </div>
+
+                        <!-- Item Total -->
+                        <div class="text-end">
+                            <div class="fw-bold">₹<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0</span></div>
+                            <div class="text-muted small">per item</div>
+                        </div>
+                    </div>
+
+                    <!-- Remove border from last item -->
+                    <style>
+                        .last-border-none:last-child {
+                            border-bottom: none !important;
+                        }
+                    </style>
+                </div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="bg-light rounded-3 p-4 mb-5">
+                <div class="row">
+                    <div class="col-6 text-start">
+                        <div class="small text-muted mb-2">Subtotal</div>
+                        <div class="small text-muted mb-2">Shipping</div>
+                        <div class="small text-muted mb-2">Tax</div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div class="small mb-2">₹<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0</span></div>
+                        <div class="small text-success mb-2">FREE</div>
+                        <div class="small">Included</div>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-bold">Order Total</span>
+                    <span class="fw-bold price-tag fs-5">₹<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0</span></span>
+                </div>
+            </div>
+
+            <!-- What Happens Next -->
+            <div class="card border-0 bg-light rounded-3 mb-5">
+                <div class="card-body p-4 text-start">
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-info-circle text-info me-2"></i>What Happens Next?
+                    </h6>
+                    <ol class="list-group list-group-flush small">
+                        <li class="list-group-item bg-light">
+                            <strong>✓ Order Confirmed</strong> - We're processing your order
+                        </li>
+                        <li class="list-group-item bg-light">
+                            → <strong>Preparing</strong> - Items will be packed for shipment
+                        </li>
+                        <li class="list-group-item bg-light">
+                            → <strong>Shipped</strong> - You'll receive tracking information
+                        </li>
+                        <li class="list-group-item bg-light">
+                            → <strong>Delivered</strong> - Expected within 3-5 business days
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+                <a href="/order/history" class="btn btn-primary btn-lg fw-bold">
+                    <i class="bi bi-clock-history me-2"></i>View My Orders
+                </a>
+                <a href="/products" class="btn btn-outline-secondary btn-lg fw-bold">
+                    <i class="bi bi-grid me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="row g-3 mt-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-question-circle fs-3 text-primary mb-3 d-block"></i>
+                    <h6 class="fw-bold mb-2">Have Questions?</h6>
+                    <p class="text-muted small mb-3">Check our FAQ or contact support</p>
+                    <a href="/support" class="btn btn-sm btn-outline-primary">Contact Support</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-arrow-repeat fs-3 text-success mb-3 d-block"></i>
+                    <h6 class="fw-bold mb-2">Not Happy?</h6>
+                    <p class="text-muted small mb-3">30-day returns & refunds</p>
+                    <a href="/returns" class="btn btn-sm btn-outline-success">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Tracking Info -->
+<div class="bg-light border-top py-4 mt-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="fs-4 fw-bold text-primary mb-1">
+                    <i class="bi bi-1-circle"></i>
+                </div>
+                <small class="text-muted">Order Confirmed</small>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="fs-4 fw-bold text-muted mb-1">
+                    <i class="bi bi-2-circle"></i>
+                </div>
+                <small class="text-muted">Processing</small>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="fs-4 fw-bold text-muted mb-1">
+                    <i class="bi bi-3-circle"></i>
+                </div>
+                <small class="text-muted">Shipped</small>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="fs-4 fw-bold text-muted mb-1">
+                    <i class="bi bi-4-circle"></i>
+                </div>
+                <small class="text-muted">Delivered</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
